@@ -1,11 +1,55 @@
 const username = "GiovanniLeonardo";
 const pageSize = 100;
+const liveAppRepositories = new Set([
+    "bible",
+    "doorwise",
+    "oncall",
+    "budget",
+    "lenscalc",
+    "fitness",
+    "transcription",
+    "sweep",
+    "core",
+    "GEV",
+    "translate",
+    "Workouts",
+    "workout",
+    "landingpage",
+    "GiovanniLeonardo.github.io",
+    "gio.github.io",
+    "calc",
+    "discount",
+    "travel",
+    "projects",
+    "TQL",
+    "Basic-Portfolio",
+    "RFQ",
+    "OPC",
+    "responsive-portfolio",
+]);
 const repoGrid = document.querySelector("#repo-grid");
 const repoCount = document.querySelector("#repo-count");
 const repoSearch = document.querySelector("#repo-search");
 const repoMessage = document.querySelector("#repo-message");
 const retryButton = document.querySelector("#retry-button");
 let repositories = [];
+
+function getLiveAppUrl(repository) {
+    const homepage = repository.homepage?.trim();
+    if (homepage && !/^https?:\/\/(www\.)?github\.com\//i.test(homepage)) {
+        return homepage;
+    }
+
+    if (!liveAppRepositories.has(repository.name)) {
+        return null;
+    }
+
+    if (repository.name === `${username}.github.io`) {
+        return "https://gioleonardo.com/";
+    }
+
+    return `https://gioleonardo.com/${encodeURIComponent(repository.name)}/`;
+}
 
 function formatCount(value) {
     return new Intl.NumberFormat(undefined, { notation: "compact" }).format(value);
@@ -16,12 +60,15 @@ function formatDate(value) {
 }
 
 function createRepositoryCard(repository) {
+    const liveAppUrl = getLiveAppUrl(repository);
+    const destination = liveAppUrl || repository.html_url;
+    const actionLabel = liveAppUrl ? "Try the live app" : "View repository";
     const card = document.createElement("a");
     card.className = "repo-card";
-    card.href = repository.html_url;
+    card.href = destination;
     card.target = "_blank";
     card.rel = "noreferrer";
-    card.setAttribute("aria-label", `${repository.name}, opens on GitHub`);
+    card.setAttribute("aria-label", `${repository.name}: ${actionLabel}`);
 
     const top = document.createElement("div");
     top.className = "repo-card-top";
@@ -40,6 +87,10 @@ function createRepositoryCard(repository) {
     description.className = "repo-description";
     description.textContent = repository.description || "A little idea, made real.";
     if (!repository.description) description.classList.add("empty-description");
+
+    const action = document.createElement("span");
+    action.className = "repo-action";
+    action.textContent = `${actionLabel} →`;
 
     const meta = document.createElement("div");
     meta.className = "repo-meta";
@@ -63,7 +114,7 @@ function createRepositoryCard(repository) {
     updated.textContent = `Updated ${formatDate(repository.updated_at)}`;
     meta.append(updated);
 
-    card.append(top, description, meta);
+    card.append(top, description, action, meta);
     return card;
 }
 
