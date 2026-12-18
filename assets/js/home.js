@@ -184,4 +184,23 @@ document.addEventListener("keydown", (event) => {
     }
 });
 
+const sectionObserver = new IntersectionObserver((entries) => {
+    const activeEntry = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+    if (!activeEntry) return;
+
+    document.querySelectorAll(".side-link").forEach((link) => {
+        const isCurrent = link.hash === `#${activeEntry.target.id}`;
+        link.classList.toggle("active", isCurrent);
+        if (isCurrent) {
+            link.setAttribute("aria-current", "location");
+        } else {
+            link.removeAttribute("aria-current");
+        }
+    });
+}, { rootMargin: "-40% 0px -50% 0px", threshold: 0 });
+
+document.querySelectorAll(".section-wrap[id]").forEach((section) => sectionObserver.observe(section));
+
 loadRepositories();
