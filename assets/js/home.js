@@ -1,32 +1,5 @@
 const username = "GiovanniLeonardo";
 const pageSize = 100;
-const liveAppRepositories = new Set([
-    "bible",
-    "doorwise",
-    "oncall",
-    "budget",
-    "lenscalc",
-    "fitness",
-    "transcription",
-    "sweep",
-    "core",
-    "GEV",
-    "translate",
-    "Workouts",
-    "workout",
-    "landingpage",
-    "GiovanniLeonardo.github.io",
-    "gio.github.io",
-    "calc",
-    "discount",
-    "travel",
-    "projects",
-    "TQL",
-    "Basic-Portfolio",
-    "RFQ",
-    "OPC",
-    "responsive-portfolio",
-]);
 const repoGrid = document.querySelector("#repo-grid");
 const repoCount = document.querySelector("#repo-count");
 const repoSearch = document.querySelector("#repo-search");
@@ -36,11 +9,21 @@ let repositories = [];
 
 function getLiveAppUrl(repository) {
     const homepage = repository.homepage?.trim();
-    if (homepage && !/^https?:\/\/(www\.)?github\.com\//i.test(homepage)) {
-        return homepage;
+    if (homepage) {
+        try {
+            const homepageUrl = new URL(homepage);
+            if (
+                ["http:", "https:"].includes(homepageUrl.protocol) &&
+                !/(^|\.)github\.com$/i.test(homepageUrl.hostname)
+            ) {
+                return homepageUrl.href;
+            }
+        } catch {
+            // Fall back to the repository's GitHub Pages URL when homepage isn't a valid URL.
+        }
     }
 
-    if (!liveAppRepositories.has(repository.name)) {
+    if (!repository.has_pages) {
         return null;
     }
 
